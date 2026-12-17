@@ -18,6 +18,8 @@ TOPL = 64           # шкала сверху над головой
 @functools.lru_cache(None)
 def cover(lines, sub=None, w=1000, size=78):
     """хук-заголовок: зелёная фирменная карточка, крупно; lines — кортеж строк, (текст, цвет)"""
+    while max(sum(twidth(t, size, 'Black') for t, _ in parts) for parts in lines) > w - 70 and size > 50:
+        size -= 2
     lh = int(size * 1.12)
     h = 70 + lh * len(lines) + (70 if sub else 0) + 40
     c = Canvas(w, h)
@@ -208,8 +210,8 @@ def g2(ver):
     chs, steps, cheatd = None, None, None
     if v == 'a':
         hook, why, any_, take, roll = T_('hook'), T_('why'), T_('any'), T_('take'), T_('roll')
-        cov = cover(((('Тонкие, средние', 'white'),), (('или плотные?', 'white'),), (('Определи пальцами', 'ink'),)))
-        cov_end = hook[1] + .4
+        cov = cover(((('Эта ошибка —', 'white'),), (('и кератин', 'white'),), (('сойдёт быстрее', 'ink'),)))
+        cov_end = max(3.0, hook[1] + .4)
         items = [(why[0] + .5, why[1] - .1, intro()), (any_[0] + .1, any_[0] + 4.3, consult()), (any_[0] + 4.5, any_[1] - .15, brand('sub_ke', 'ink')),
                  (take[0] + .05, take[1] - .1, brand('since_ke', 'cream')), (roll[0] + .1, roll[1] - .15, rh)] + \
                 [(TY[i][0] + .3, TY[i][1] - .25, hints[i]) for i in range(3)] + [(end[0] + .05, end[1] - .1, jk)]
@@ -219,8 +221,8 @@ def g2(ver):
                                                                          ('thick', 'ПЛОТНЫЕ', 'как брёвнышки — нужен сильный состав')))
     elif v == 'b':
         hook, why, take, roll = T_('hook'), T_('why'), T_('take'), T_('roll')
-        cov = cover(((('Какой состав брать?', 'white'),), (('Сначала —', 'white'),), (('тест пальцами', 'ink'),)))
-        cov_end = why[0] + .6
+        cov = cover(((('Кератин держится', 'white'),), (('мало?', 'white'),), (('Катай прядь так', 'ink'),)))
+        cov_end = max(3.0, why[0] + .6)
         items = [(cov_end + .2, take[1] - .1, intro()), (roll[0] + .1, roll[1] - .15, rh), (end[0] + .05, end[1] - .1, jk)]
         chs = [(TY[0][0] + .2, 'Не ощущаются, как паутинка', 'l', 'Тест пальцами'),
                (TY[0][0] + 3.6, '→ тонкие: легко выпрямятся, эффект держится отлично', 'r', 'Катя Стриж'),
@@ -230,8 +232,8 @@ def g2(ver):
                (TY[2][0] + 3.6, '→ плотные: нужен сильный состав', 'r', 'Катя Стриж')]
     else:
         or1, hook, why, take, roll = T_('or1'), T_('hook'), T_('why'), T_('take'), T_('roll')
-        cov = cover(((('ОШИБКА', 'ink'),), (('плотные волосы', 'white'),), (('без сильного состава', 'white'),)))
-        cov_end = 2.6
+        cov = cover(((('Волосы катаются', 'white'),), (('как брёвнышки?', 'white'),), (('Не бери слабый состав', 'ink'),)))
+        cov_end = 3.0
         good, _ = verdict('good', 'Сильный состав на плотных = длительный эффект', size=44)
         bad2 = hint('Не абсолютно прямые, эффект сойдёт быстрее', size=40, fill='ink', tcol='white', emo='⚠️')
         items = [(cov_end + .2, or1[1] - .1, bad2), (end[0], end[1] - .1, good), (hook[0] + .05, why[1] - .1, intro()),
