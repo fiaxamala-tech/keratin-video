@@ -1,6 +1,6 @@
 # Версии v2 (17.12 вечер): все в формате «Катя + работа» (сплит).
 # Обязательно: хук-заголовок с первого кадра (он же обложка), после хука — «Катя Стриж, технолог с опытом более 13 лет»,
-# плашка Jkeratin в каждом видео, в конце 1,5 с зелёная плашка «Кератин Эксперт».
+# плашка Jkeratin в каждом видео, в конце 1,5 с зелёная плашка «Keratin.Expert».
 import sys
 sys.path.insert(0, '/home/claude/g2')
 from kit import *
@@ -77,8 +77,8 @@ def endcard():
     c.cairo(lambda x: (cgrad(x, 0, 0, W, H, ang=35), x.rectangle(0, 0, W, H), x.fill()))
     def line(txt, y, size, col='white', wgt='Black'):
         c.text(txt, (W - twidth(txt, size, wgt)) / 2, y, size, wgt, color=C[col])
-    line('КЕРАТИН', 560, 150)
-    line('ЭКСПЕРТ', 720, 150)
+    line('Keratin.', 560, 150)
+    line('Expert', 720, 150)
     ww = 560
     c.cairo(lambda x: (rr(x, (W - ww) / 2, 920, ww, 92, 46), rgb(x, 'ink', .92), x.fill()))
     line('since 2013', 934, 54, 'aqual', 'ExtraBold')
