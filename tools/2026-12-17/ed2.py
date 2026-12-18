@@ -60,7 +60,11 @@ def bounds(n, a0, a1):
     return lo, hi
 
 
-def split_pauses(n, a0, a1, thr=-36., gap=.24, pad=.06, ext=.9):
+THR = {'6189': -47.}
+
+
+def split_pauses(n, a0, a1, thr=None, gap=.24, pad=.06, ext=.9):
+    thr = THR.get(n, -36.) if thr is None else thr
     db = dbtrack(n)
     loud = db > thr
     lo, hi = bounds(n, a0, a1)
@@ -151,6 +155,8 @@ def build(edl, name, music=G1 + 'music58.wav', mgain=.065, ogain=.4, zooms=(1.0,
             rs = clip_parts(n, a0, a1)
             if c.get('hard'):
                 rs = [(max(rs[0][0], a0), rs[0][1])] + rs[1:]
+            if c.get('hard_end'):
+                rs = [(a, min(b, a1)) for a, b in rs if a < a1 - .2]
             if not c.get('split', True):
                 rs = [(rs[0][0], rs[-1][1])]
             used = last_end.setdefault(n, [])
@@ -184,7 +190,7 @@ def build(edl, name, music=G1 + 'music58.wav', mgain=.065, ogain=.4, zooms=(1.0,
                     zi += 1
             clips.append(dict(kind=c['kind'], tag=c.get('tag', ''), vsrc=vs, vt=vt, a=(c['a'][0], s, s + d) if s is not None else None,
                               t0=t, t1=t + d, nf=nf, z=z, bot=c.get('bot'), img=c.get('img'), cx=c.get('cx', cx), cy=c.get('cy', cy),
-                              kb=c.get('kb', (1.0, 1.08))))
+                              kb=c.get('kb', (1.0, 1.08)), tz=c.get('tz'), by=c.get('by', 620), topb=c.get('topb')))
             t += d; voff += d
             if s is not None:
                 last_end[c['a'][0]].append((s, s + d))
@@ -209,11 +215,21 @@ def build(edl, name, music=G1 + 'music58.wav', mgain=.065, ogain=.4, zooms=(1.0,
         if len(fr) < c['nf']:
             fr = np.concatenate([fr, np.repeat(fr[-1:], c['nf'] - len(fr), 0)])
         act = broll(*c['bot']) if c['kind'] in ('split', 'closeloop') else None
+        topa = broll(*c['topb']) if c['kind'] == 'splitrev' else None
         for fi, f in enumerate(fr[:c['nf']]):
+            k = int(round(c['t0'] * FPS + fi))
             if c['kind'] == 'closeloop':
-                f = broll_frame(act, int(round(c['t0'] * FPS + fi)))
+                f = broll_frame(act, k)
+            elif c['kind'] == 'splitrev':
+                # сверху — Катя из другого (немого) видео, снизу — работа из этого же видео, синхронно с голосом
+                f = np.vstack([broll_frame(topa, k), f[c['by']:c['by'] + 960]])
             elif act is not None:
-                f = np.vstack([f[top_y:top_y + 960], broll_frame(act, int(round(c['t0'] * FPS + fi)))])
+                if c.get('tz'):
+                    z_, cx_, cy_, ty_ = c['tz']
+                    f = zoomf(f, z_, cx_, cy_)
+                    f = np.vstack([f[ty_:ty_ + 960], broll_frame(act, k)])
+                else:
+                    f = np.vstack([f[top_y:top_y + 960], broll_frame(act, k)])
             else:
                 f = zoomf(f, c['z'], c['cx'], c['cy'])
             enc.stdin.write(np.ascontiguousarray(f).tobytes())
