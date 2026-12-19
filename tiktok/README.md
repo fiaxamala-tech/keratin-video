@@ -189,6 +189,8 @@ Jkeratin по выгодным ценам — пишите в личку 💚
 
 ## Группа 4 · IMG_6189 «Правило 10 % активатора» (18.12)
 
+**🏆 Победитель — B** (разбор 19.12: 193 просм., досмотр 9,6 с, пропуск 35 %, 3 сохранения; C — 148 / 9,9 с / 41 %). Для TikTok — с января, файл с размытым логотипом на миске: [v/2027-01-02_G4_6189_B_win.mp4](https://raw.githubusercontent.com/fiaxamala-tech/keratin-video/main/v/2027-01-02_G4_6189_B_win.mp4)
+
 ### Версия A
 Файл: [v/2026-12-18_G4_6189_A.mp4](https://raw.githubusercontent.com/fiaxamala-tech/keratin-video/main/v/2026-12-18_G4_6189_A.mp4)
 
