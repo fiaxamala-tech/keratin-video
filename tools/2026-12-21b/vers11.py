@@ -95,6 +95,8 @@ SP = {
         myth=('myth', 'Комфортный состав — значит слабый эффект', 'Пластика Jkeratin отлично выпрямит тонкие — и комфортно'),
         ad={'a': 'leader', 'b': 'consult', 'c': 'course'}),
 }
+from sp13 import SP13
+SP.update(SP13)
 GRADE = {'a': ('neutral', 1.0), 'b': ('warm', 1.03), 'c': ('cool', 1.04)}
 ADTXT = {'consult': None}
 
@@ -191,9 +193,21 @@ def gen11(ver):
     cheatd = cheat(*sp['cheat']) if v == 'a' else None
     cb = 945
 
+    shift = sp.get('shift', 0)          # практика на весь экран: плашки ниже, на спине клиентки (не на руках)
+    R0, R1 = 300, 1150
+
     def fn(t, fr):
+        if shift and t < tail0:
+            keep = fr[R0:R1].copy(); fr[R0:R1] = fr[R0 + shift:R1 + shift]
+            fn0(t, fr)
+            drawn = fr[R0:R1].copy(); fr[R0:R1] = keep; fr[R0 + shift:R1 + shift] = drawn
+            return fr
+        return fn0(t, fr)
+
+    def fn0(t, fr):
         if t < tail0:
-            divider(fr)
+            if not shift:
+                divider(fr)
         else:
             fr = final_dim(fr, t, tail0, .35)
         cover_show(fr, cov, t, cov_end)
@@ -234,7 +248,7 @@ if __name__ == '__main__':
     for k in sys.argv[2:]:
         m, fn, ev, opt = gen11(k)
         if mode == 'sheet':
-            ts = [0.0, 1.5, 3.3] + list(np.arange(5.0, m.dur, max(1.2, m.dur / 18))) + [m.dur - 2.5, m.dur - .6]
+            ts = [x for x in [0.0, 1.5, 3.3] + list(np.arange(5.0, m.dur, max(1.2, m.dur / 18))) + [m.dur - 2.5, m.dur - .6] if x < m.dur - .1]
             sheet2('n' + k, fn, ts, G2 + f'sheet11_{k}.jpg', scale=.2, per=8)
             print('sheet', k, len(ts), flush=True)
         else:

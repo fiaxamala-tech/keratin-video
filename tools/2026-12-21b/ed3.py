@@ -61,6 +61,37 @@ def pieces(n, a0, a1, exact=False, gap=.28, pad=.07, thr=None):
     return [(a, b) for a, b in out if b - a > .15]
 
 
+_FT = {}
+
+
+def cropres(f, z, cx, y0):
+    """вырез шириной W/z и высотой 960/z (левый верх по cx и y0) → 1080x960"""
+    w, h = W / z, 960 / z
+    x0 = min(max(0, cx - w / 2), W - w); y0 = min(max(0, y0), H - h)
+    M = np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]])
+    return cv2.warpAffine(f, M, (W, 960), flags=cv2.INTER_LINEAR)
+
+
+def trk_halves(f, c, k):
+    """двойной кадр по треку лица: сверху лицо Кати (ширина лица → fw px, центр лица на высоте fy),
+    снизу её руки/флаконы: от fy+bdy·u, высота bh·u, сдвиг по x bdx·u (u — ширина лица в исходнике)"""
+    from facetrack import smooth
+    n = c['vsrc']
+    if n not in _FT:
+        _FT[n] = smooth(n)
+    tr = c['trk']; t = c['vt'] + k / FPS
+    fx, fy, _w = _FT[n](t); u = c['_u']
+    zt = min(max(tr.get('fw', 330) / u, 1.0), 2.2)
+    top = cropres(f, zt, fx + tr.get('dxt', 0) * u, fy - tr.get('fy', 330) / zt)
+    if c['kind'] == 'tsplit':
+        return top, None
+    zb = 960 / (tr.get('bh', 3.0) * u)
+    bx = tr['bx'] if 'bx' in tr else fx + tr.get('bdx', 0) * u          # bx/by — неподвижный низ (абсолютные координаты)
+    by = tr['by'] if 'by' in tr else fy + tr.get('bdy', .6) * u
+    bot = cropres(f, zb, bx, by)
+    return top, bot
+
+
 def build3(edl, name, music, mgain=.065, ogain=.4):
     """edl: dict(kind, tag, a=(src,a0,a1) | dur=..., exact, tz=(z,cx,cy,ty), bz=(z,cx,cy,by), bt=BT, z/cx/cy для full)"""
     clips, t = [], 0.
@@ -76,8 +107,15 @@ def build3(edl, name, music, mgain=.065, ogain=.4):
             clips.append(dict(kind=c['kind'], tag=c.get('tag', ''), vsrc=c['a'][0] if c.get('a') else None, vt=s,
                               a=(c['a'][0], s, s + d) if s is not None else None, t0=t, t1=t + d, nf=nf,
                               tz=c.get('tz'), bz=c.get('bz'), z=c.get('z', 1.0), cx=c.get('cx', 540), cy=c.get('cy', 960),
-                              _bt=c.get('bt')))
+                              _bt=c.get('bt'), trk=c.get('trk')))
             t += d
+    for c in clips:
+        if c.get('trk'):
+            from facetrack import smooth
+            if c['vsrc'] not in _FT:
+                _FT[c['vsrc']] = smooth(c['vsrc'])
+            ws = [_FT[c['vsrc']](c['vt'] + i * .25)[2] for i in range(int((c['t1'] - c['t0']) * 4) + 1)]
+            c['_u'] = float(np.median(ws)) if c['trk'].get('u') is None else c['trk']['u']
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', G2 + f'{name}_base.mp4'], stdin=subprocess.PIPE)
     for c in clips:
@@ -94,7 +132,10 @@ def build3(edl, name, music, mgain=.065, ogain=.4):
             if len(b) == W * H * 3:
                 last = np.frombuffer(b, np.uint8).reshape(H, W, 3)
             f = last
-            if c['kind'] == 'dual':
+            if c['kind'] in ('tdual', 'tsplit'):
+                top, bot = trk_halves(f, c, _ + 0)
+                f = np.vstack([top, bot if c['kind'] == 'tdual' else bt.frame()])
+            elif c['kind'] == 'dual':
                 z_, cx_, cy_, ty_ = c['tz']; z2, cx2, cy2, by2 = c['bz']
                 f = np.vstack([zoomf(f, z_, cx_, cy_)[ty_:ty_ + 960], zoomf(f, z2, cx2, cy2)[by2:by2 + 960]])
             elif c['kind'] == 'split':
