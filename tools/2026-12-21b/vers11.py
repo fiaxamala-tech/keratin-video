@@ -206,7 +206,7 @@ def gen11(ver):
 
     def fn0(t, fr):
         if t < tail0:
-            if not shift:
+            if not shift and m.kind(t) not in ('full', 'fullbt'):
                 divider(fr)
         else:
             fr = final_dim(fr, t, tail0, .35)

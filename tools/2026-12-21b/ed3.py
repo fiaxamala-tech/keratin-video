@@ -98,7 +98,7 @@ def build3(edl, name, music, mgain=.065, ogain=.4):
     for c in edl:
         if c.get('a'):
             n, a0, a1 = c['a']
-            rs = pieces(n, a0, a1, c.get('exact'), thr=c.get('thr'))
+            rs = pieces(n, a0, a1, c.get('exact'), thr=c.get('thr'), pad=c.get('pad', .07))
         else:
             rs = [(None, None)]
         for s, e in rs:
