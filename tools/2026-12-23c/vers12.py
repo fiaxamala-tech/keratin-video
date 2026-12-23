@@ -19,11 +19,14 @@ M = {
     'intro2': ('plus', 'Катя Стриж', 'обучаю кератину с 2013 года', 'ink', 'sub'),
     'jk': ('💚', 'Любимый бренд Jkeratin', 'заказывай у нас по выгодным ценам', 'cream', 'link'),
     'courses': ('🎓', 'Хочешь стать экспертом, как я?', 'онлайн-курсы 500–2000 ₽ · ссылка в шапке', 'cream', None),
-    'wb': ('🛒', 'Jkeratin дешевле, чем на Wildberries', 'заказывай у нас · бесплатная доставка', 'cream', 'link'),
+    'wbl': ('🛍️', 'Мы есть на Wildberries', 'ссылка на наш Wildberries — в шапке профиля', 'cream', None),
+    'jk_cheap': ('💚', 'Любимый бренд Jkeratin', 'у нас дешевле — заказывай', 'cream', 'link'),
+    'sub_end': ('plus', 'Keratin.Expert, подпишись', '@keratin.expert · разбираем технику каждый день', 'ink', None),
     'speed': ('⚡', 'Курс «Скорость» — 2000 ₽', 'делай кератин быстро и качественно', 'ink', 'link'),
     'blond': ('🎓', 'Курс «Кератин на блонд»', '1000 ₽ · онлайн', 'ink', 'link'),
     'curly': ('🎓', 'Курс «Кератин на сильно вьющиеся»', '1000 ₽ · онлайн', 'ink', 'link'),
     'recon_edu': ('🎓', 'Онлайн-обучение реконструкции', '500 ₽ · ссылка в шапке профиля', 'ink', None),
+    'recon': ('🎓', 'Реконструкция — обучение 500 ₽', 'или закажи состав у нас — дадим инструкцию', 'ink', 'link'),
     'recon_order': ('🛒', 'Или закажи состав у нас', 'опытным мастерам дадим инструкцию', 'cream', 'link'),
     'free': ('🚚', 'Бесплатная доставка по России', 'заказывай Jkeratin у нас', 'cream', 'link'),
     'share': ('📩', 'Отправь тому,', 'кому это интересно', 'cream', None),
@@ -44,8 +47,8 @@ def extra_spr(kind):
     return pill(int(twidth(txt, size, 'Black', 2) + 90), 74, txt, size, 'Black', sp=2)
 
 
-PRIO = {'intro1': 0, 'intro2': 0, 'jk': 1, 'speed': 2, 'blond': 2, 'curly': 2, 'recon_edu': 2, 'recon_order': 2,
-        'wb': 3, 'free': 4, 'courses': 5, 'share': 6}
+PRIO = {'intro1': 0, 'intro2': 0, 'jk': 1, 'jk_cheap': 1, 'wbl': 2.5, 'speed': 2, 'blond': 2, 'curly': 2, 'recon_edu': 2, 'recon_order': 2, 'recon': 1.2,
+        'free': 4, 'courses': 5, 'share': 6}
 
 
 def low_plan(keys, t_start, t_end, step=7.0, show=3.8, min_step=5.0, must=()):
@@ -188,7 +191,8 @@ def gen12(ver):
     ws = [w for w in ws if w['s'] < S - .05]
     gi = int(re.sub(r'\D', '', key))
     intro_k = 'intro1' if (gi + 'abc'.index(v)) % 2 == 0 else 'intro2'      # чередуем формулировку
-    plan = low_plan([intro_k] + sp['mean'], cov_end + .25, e0 - .15, must=sp.get('must', ()))
+    plan = low_plan([intro_k] + sp['mean'], cov_end + .25, S - .1, must=sp.get('must', ()))   # в финале — «подпишись»
+    plan_keys = [k for _, _, k in plan]
 
     phs = chs_k = chs = steps = None
     if v == 'a':
@@ -235,7 +239,7 @@ def gen12(ver):
                     karaoke_show(fr, t, chs_k)
         else:
             fr = final_dim(fr, t, tail0, .45)
-        if t < e0:
+        if t < tail0:
             low_show(fr, t, plan)
         if steps:
             al = clamp(prog(t, steps[0][1] - .1, .35)) * (1 - clamp(prog(t, S - .3, .3)))
@@ -244,6 +248,10 @@ def gen12(ver):
             chat(fr, t, chs, bottom=945, until=S - .1, typing_d=.4)
         if cheatd and tail0 <= t < e0:
             cheat_show(fr, t, tail0, cheatd[0], cheatd[1], top=330)
+        if tail0 <= t < e0:
+            slide_in(fr, mean_spr('sub_end'), 40, LOWY, t, tail0 + .25, e0, frm='left')
+            if 'wbl' not in plan_keys:
+                slide_in(fr, mean_spr('wbl'), 40, LOWY - 150, t, tail0 + .45, e0, frm='left')
         if tail_spr and tail0 <= t < e0:
             if tail_spr[0] == 'itog':
                 slide_in(fr, tail_spr[1], 60, 520, t, tail0 + .05, e0, frm='up')
@@ -260,7 +268,7 @@ def gen12(ver):
             cover_show(fr, cov, t, cov_end)
         return endcard2_show(fr, t, e0)
 
-    ev = [(cov_end + .15, 'pop'), (e0, 'swish')] + [(a + .05, 'whoosh') for a, b, k in plan]
+    ev = [(cov_end + .15, 'pop'), (e0, 'swish'), (tail0 + .3, 'whoosh')] + [(a + .05, 'whoosh') for a, b, k in plan]
     ev += [(a + (3.0 if M[k][4] == 'sub' else 2.0), 'blip') for a, b, k in plan if M[k][4]]
     if chs:
         ev += [(c[0], 'blip') for c in chs]
@@ -298,22 +306,35 @@ def endcard2_show(fr, t, e0):
 
 # смыслы снизу, ИТОГ и настоящие мифы (Катя 23.12) — по группам
 EX12 = {
-    'g8': dict(mean=['jk', 'blond', 'wb', 'free', 'courses'],
+    'g5': dict(mean=['jk', 'curly', 'wbl'], itog='Шляпная зона — отступ от бугорков, остальное 1–1,5 см. Пушок по краю — отдельно',
+               myth_real=('Отступили от корней — пушок по краю не трогаем', 'Пушок по краю прорабатываем отдельно: состав + утюжок'),
+               cov={'a': L([('Объём у корней?', w_)], [('Отступай', i_)], [('от бугорков', i_)]),
+                    'b': L([('Сохранить объём?', w_)], [('Нащупай бугорки', i_)]),
+                    'c': L([('Пушок по краю —', w_)], [('не пропускай', i_)])}),
+    'g6': dict(subfix=[(r'нано-?\s*-?[Пп]ластика', 'нанопластика'), (r'осветления или химическая', 'осветления, химическая')], mean=['jk', 'recon', 'blond', 'wbl'], itog='Было осветление — другая температура, S+S и реконструкция',
+               cov={'a': L([('Осветлённые', w_)], [('волосы?', w_)], [('Меняй 3 вещи', i_)]),
+                    'b': L([('Блонд на кератин?', w_)], [('Сначала', i_)], [('спроси это', i_)]),
+                    'c': L([('Блонд + кератин', w_)], [('= S+S и', i_)], [('реконструкция', i_)])}),
+    'g7': dict(subfix=[(r'надолго и комфорт', 'надолго или комфорт')], mean=['jk', 'wbl', 'courses'], itog='Клиентке важен комфорт — Пластика Jkeratin: выпрямит тонкие волосы',
+               cov={'a': L([('Сильный эффект', w_)], [('или комфорт?', w_)], [('Выбери состав', i_)]),
+                    'b': L([('Тонкие волосы?', w_)], [('Подойдёт', i_)], [('любой состав', i_)]),
+                    'c': L([('Тонкие волосы:', w_)], [('беру Пластику', i_)], [('Jkeratin', i_)])}),
+    'g8': dict(mean=['jk', 'blond', 'wbl', 'courses'],
                itog='Тонкие волосы — любой состав. Самый комфортный — Пластика Jkeratin: до 5 месяцев'),
-    'g9': dict(mean=['jk', 'courses', 'wb'], itog='Можно и без активатора. С ним клиентке приятно, а себестоимость та же',
+    'g9': dict(mean=['jk_cheap', 'wbl', 'courses'], itog='Можно и без активатора. С ним клиентке приятно, а себестоимость та же',
                myth_real=('Активаторы делают процедуру дороже', 'Себестоимость не растёт, а клиенты это любят')),
-    'g10': dict(mean=['jk', 'courses', 'wb'], subfix=[(r'Активаторы, которые', 'Активатор, который')], itog='Extra Gloss — во все составы, кроме Shine. Keratin Aid снижает запах'),
-    'g11': dict(mean=['jk', 'recon_edu', 'recon_order', 'blond'], subfix=[(r'Активаторы S\+S', 'Активатор S+S')],
+    'g10': dict(mean=['jk', 'wbl', 'courses'], subfix=[(r'Активаторы, которые', 'Активатор, который')], itog='Extra Gloss — во все составы, кроме Shine. Keratin Aid снижает запах'),
+    'g11': dict(mean=['jk', 'recon', 'blond', 'wbl'], subfix=[(r'Активаторы S\+S', 'Активатор S+S')],
                 itog='Осветление или химзавивка: S+S + реконструкция Hair Repair. Ломкость уходит за 3 процедуры'),
-    'g12': dict(mean=['jk', 'courses', 'wb'], subfix=[(r'не (окрашенных|осветленных|поврежденных)', r'не\1')], itog='Отступ 2–3 см от корней, в шляпной зоне — выше бугров',
+    'g12': dict(mean=['jk', 'wbl', 'courses'], subfix=[(r'не (окрашенных|осветленных|поврежденных)', r'не\1')], itog='Отступ 2–3 см от корней, в шляпной зоне — выше бугров',
                 myth_real=('Кератин наносим от самых корней', 'Отступаем 2–3 см — сохраняем естественный объём')),
-    'g13': dict(mean=['jk', 'blond', 'curly', 'wb', 'courses'],
+    'g13': dict(mean=['jk', 'blond', 'curly', 'wbl'],
                 itog='Запах зависит от силы состава и от волос: пористые и густые пахнут сильнее'),
-    'g14': dict(mean=['jk', 'curly', 'wb', 'courses'], itog='Одна закрутка, вверх и зажим к корням — иначе корни не проработать'),
-    'g15': dict(mean=['jk', 'speed', 'blond', 'wb'], subfix=[(r'широких не делая', 'широких, не делая')], itog='Негустые волосы: затылок на 3 широкие пряди — работаю очень быстро',
+    'g14': dict(mean=['jk_cheap', 'curly', 'wbl', 'courses'], itog='Одна закрутка, вверх и зажим к корням — иначе корни не проработать'),
+    'g15': dict(mean=['jk', 'speed', 'wbl', 'blond'], subfix=[(r'широких не делая', 'широких, не делая')], itog='Негустые волосы: затылок на 3 широкие пряди — работаю очень быстро',
                 myth_real=('Кератин — только тонкими прядками', 'Негустые волосы — затылок на 3 широкие пряди')),
-    'g16': dict(mean=['jk', 'speed', 'wb'], must=['speed'], subfix=[(r'не густые или', 'не густые, или')], itog='Виски — пополам или на 3 пряди: быстрее и без потери качества'),
-    'g17': dict(mean=['jk', 'speed', 'blond', 'wb'], subfix=[(r'Так нанести кератин очень быстро\.', 'Как нанести кератин очень быстро?')], itog='Много состава сразу и счёсываю излишки — 5–10 минут на любые волосы',
+    'g16': dict(mean=['jk', 'speed', 'wbl'], must=['speed'], subfix=[(r'не густые или', 'не густые, или')], itog='Виски — пополам или на 3 пряди: быстрее и без потери качества'),
+    'g17': dict(mean=['jk', 'speed', 'wbl', 'blond'], subfix=[(r'Так нанести кератин очень быстро\.', 'Как нанести кератин очень быстро?')], itog='Много состава сразу и счёсываю излишки — 5–10 минут на любые волосы',
                 myth_real=('Наносить тонкими прядками по чуть-чуть', 'Много состава сразу + счёсываю излишки = 5–10 минут')),
 }
 for _k, _v in EX12.items():
