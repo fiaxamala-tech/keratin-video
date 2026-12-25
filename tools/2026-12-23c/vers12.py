@@ -11,7 +11,13 @@ from vers11 import *          # noqa: SP, GRADE, endcard2 и инструмен�
 import vers11
 
 LOWY = 1490                   # верх нижней плашки (нижняя картинка, под руками; кнопка — под плашкой)
-SUBY = 760                    # центр субтитров сверху (на платье, под лицом)
+SUBY = 760                    # (старое место субтитров — на платье; с 25.12 не используется)
+# Катя 25.12: текст речи и переписка НЕ должны закрывать её показ и работу → речь всегда в верхней полосе над головой
+# (в двойном кадре лицо опущено ниже, ed3.TOPFY); в кадре на весь экран (Катя + работа в одном кадре или только работа)
+# смыслы-плашки тоже поднимаются наверх, под речь, — снизу ничего не перекрываем.
+TOPY_SPLIT, TOPY_FULL = 215, 165   # центр строки речи
+CHAT_SPLIT, CHAT_FULL = 355, 255   # низ переписки (в полном кадре — одно сообщение)
+MEANY_FULL = 275                   # верх плашки-смысла в полном кадре
 
 # ---------- смыслы для нижней картинки ----------
 M = {
@@ -32,6 +38,10 @@ M = {
     'free': ('🚚', 'Бесплатная доставка по России', 'заказывай Jkeratin у нас', 'cream', 'link'),
     'share': ('📩', 'Отправь тому,', 'кому это интересно', 'cream', None),
 }
+
+
+# Катя 25.12: текст динамичнее — версии чуть быстрее (и всё ещё разные по скорости)
+GRADE12 = {'a': ('neutral', 1.05), 'b': ('warm', 1.10), 'c': ('cool', 1.08)}
 
 
 @functools.lru_cache(None)
@@ -72,17 +82,18 @@ def low_plan(keys, t_start, t_end, step=7.0, show=3.8, min_step=5.0, must=()):
     return out
 
 
-def low_show(fr, t, plan):
+def low_show(fr, t, plan, top=False):
+    Y = MEANY_FULL if top else LOWY
     for a, b, k in plan:
         if a - .05 <= t < b + .35:
             spr = mean_spr(k)
-            slide_in(fr, spr, 40, LOWY, t, a, b, frm='left')
+            slide_in(fr, spr, 40, Y, t, a, b, frm='left')
             ex = M[k][4]
             if ex:
                 ea = a + (3.0 if ex == 'sub' else 2.0)
                 eb = min(b, ea + (1.5 if ex == 'sub' else 2.2))
                 if ea <= t < eb + .3:
-                    slide_in(fr, extra_spr(ex), 52, LOWY + spr.shape[0] + 12, t, ea, eb, d=.3, frm='pop')
+                    slide_in(fr, extra_spr(ex), 52, Y + spr.shape[0] + 12, t, ea, eb, d=.3, frm='pop')
             return
 
 
@@ -142,17 +153,17 @@ def phrase_spr(txt, size=50):
     return c.a
 
 
-def phrase_show(fr, t, phs):
+def phrase_show(fr, t, phs, y=TOPY_SPLIT):
     for ph in phs:
         a, b = ph[0]['s'] - .05, ph[-1]['e'] + .2
         if a <= t < b:
             spr = phrase_spr(' '.join(w['w'] for w in ph))
             p = eo3(prog(t, a, .15))
-            blit(fr, spr, W / 2, SUBY + 14 * (1 - p), p, anchor=(.5, .5))
+            blit(fr, spr, W / 2, y + 14 * (1 - p), p, anchor=(.5, .5))
             return
 
 
-def karaoke_show(fr, t, chs):
+def karaoke_show(fr, t, chs, y=TOPY_SPLIT):
     for ch in chs:
         a, b = ch[0]['s'] - .03, ch[-1]['e'] + .12
         if a <= t < b:
@@ -162,7 +173,7 @@ def karaoke_show(fr, t, chs):
                     act = i
             sp = sub_spr(tuple(w['w'] for w in ch), act, size=78)
             p = eback(prog(t, a, .18), 2.)
-            blit(fr, sp, W / 2, SUBY, 1, max(.01, lerp(.8, 1, p)), anchor=(.5, .5))
+            blit(fr, sp, W / 2, y, 1, max(.01, lerp(.8, 1, p)), anchor=(.5, .5))
             return
 
 
@@ -192,7 +203,21 @@ def gen12(ver):
     ws = [w for w in ws if w['s'] < S - .05]
     gi = int(re.sub(r'\D', '', key))
     intro_k = 'intro1' if (gi + 'abc'.index(v)) % 2 == 0 else 'intro2'      # чередуем формулировку
-    plan = low_plan([intro_k] + sp['mean'], cov_end + .25, S - .1, must=sp.get('must', ()))   # в финале — «подпишись»
+    keys = [intro_k] + sp['mean']
+    # Катя 25.12: смыслы идут весь ролик (и в кадре на весь экран — вверху), не заканчиваются на середине:
+    # если основных не хватает до конца речи — добавляем «Хочешь стать экспертом» (курсы), второе интро + «Подпишись», «Отправь тому, кому интересно»,
+    # потом снова Jkeratin и курс по теме
+    need = int((S - .1 - 2.8 - (cov_end + .25)) // 7.0) + 1
+    alt = 'intro2' if intro_k == 'intro1' else 'intro1'
+    fill = (['courses', alt, 'share'] + [k for k in sp['mean'] if k != 'wbl'] + [intro_k, 'wbl']) * 2
+    for k in fill:
+        if len(keys) >= need:
+            break
+        if k == 'courses' and 'courses' in keys:
+            continue
+        if keys[-1] != k:
+            keys.append(k)
+    plan = low_plan(keys, cov_end + .25, S - .1, must=sp.get('must', ()))   # в финале — «подпишись»
     plan_keys = [k for _, _, k in plan]
 
     phs = chs_k = chs = steps = None
@@ -230,23 +255,25 @@ def gen12(ver):
             tail_spr = ('itog', itog_spr(sp['itog']))
 
     def fn(t, fr):
+        full = m.kind(t) in ('full', 'fullbt')
+        ty = TOPY_FULL if full else TOPY_SPLIT
         if t < tail0:
-            if m.kind(t) not in ('full', 'fullbt'):
+            if not full:
                 divider(fr)
             if t >= cov_end + .1:
                 if phs:
-                    phrase_show(fr, t, phs)
+                    phrase_show(fr, t, phs, ty)
                 if chs_k:
-                    karaoke_show(fr, t, chs_k)
+                    karaoke_show(fr, t, chs_k, ty)
         else:
             fr = final_dim(fr, t, tail0, .45)
         if t < tail0:
-            low_show(fr, t, plan)
+            low_show(fr, t, plan, top=full)
         if steps:
             al = clamp(prog(t, steps[0][1] - .1, .35)) * (1 - clamp(prog(t, S - .3, .3)))
             progress(fr, t, steps, al, y=40, label='ШАГ', lab_y=62)
         if chs:
-            chat(fr, t, chs, bottom=945, until=S - .1, typing_d=.4)
+            chat(fr, t, chs, bottom=CHAT_FULL if full else CHAT_SPLIT, keep=1 if full else 2, until=S - .1, typing_d=.4)
         if cheatd and tail0 <= t < e0:
             cheat_show(fr, t, tail0, cheatd[0], cheatd[1], top=330)
         if tail0 <= t < e0:
@@ -275,7 +302,7 @@ def gen12(ver):
         ev += [(c[0], 'blip') for c in chs]
     if cheatd or tail_spr:
         ev.append((tail0 + .1, 'ding'))
-    g, sp_ = GRADE[v]
+    g, sp_ = GRADE12[v]
     return m, fn, ev, dict(speed=sp_, grade=g), plan
 
 
@@ -352,7 +379,7 @@ SP.update({
         bands=[('how', 'ЗАЧЕМ БЫСТРЕЕ', 'почему я рекомендую ускоряться'), ('talk', '«А КАК ЖЕ СЕРВИС?»', 'за что тогда платит клиент'),
                ('pay', 'ЗА РЕЗУЛЬТАТ', 'клиент ценит своё время'), ('more', 'ВАША ВЫГОДА', 'больше клиентов, денег и отдыха')],
         cheat=('ЗАЧЕМ УСКОРЯТЬСЯ', _K, (('1', 'Клиент', 'платит за результат'), ('2', 'Вы', 'берёте больше клиентов'),
-                                        ('3', 'И', 'больше отдыхаете'))),
+                                        ('3', 'Время', 'больше отдыхаете, время с ребёнком'))),
         chat=[('_q', 0, 'Быстрый кератин — это же плохой сервис?', 'l', Q),
               ('how', .2, 'Почему я всё-таки рекомендую ускоряться?', 'r', K),
               ('talk', .4, 'Говорят: за что тогда платит клиент, если всё быстро?', 'r', K),
