@@ -1,12 +1,12 @@
-# Пакет G54 в Postmypost (Катя Стриж, Keratin.Expert) — 26.12, ночь
+# Пакет G54–G56 в Postmypost (Катя Стриж, Keratin.Expert) — 27.12
 
 Папка: репозиторий fiaxamala-tech/keratin-video → tools/2026-12-26g/ (`git clone --depth 1 https://github.com/fiaxamala-tech/keratin-video`).
 
 Файл задания — JSON-массив: `{"key": "G54A", "tool": "create_publication", "url": "<ссылка на видео>", "args": {...}}`. В `args` вместо номера файла стоит `"FILE"`.
 
 Порядок:
-0. **Файлы (один раз на оба задания).** Если в папке уже есть `fid54.json` со всеми 3 ключами (G54A, G54B, G54C → file_id) — бери оттуда.
-   Иначе: для ключей из `up54_partial.json` загрузка уже начата — возьми `status_upload(id)`. Для остальных ключей вызови Postmypost `init_upload(project_id=177, url=<url из задания>)`, затем `status_upload(id)` до появления `file_id` («processing» / «waiting» — подожди 2 минуты и повтори, до 5 раз).
+0. **Файлы (один раз на оба задания).** Если в папке уже есть `fid54.json` со всеми 9 ключами (G54A…G56C → file_id) — бери оттуда.
+   Иначе для каждого ключа вызови Postmypost `init_upload(project_id=177, url=<url из задания>)`, затем `status_upload(id)` до появления `file_id` («processing» / «waiting» — подожди 2 минуты и повтори, до 5 раз).
    Лимит Postmypost строгий: не больше 3 вызовов подряд, между пачками `sleep 60`; при «Rate limit exceeded» — `sleep 90` и повтори тот же вызов.
    Сохрани `fid54.json` в эту папку через GitHub-коннектор (create_or_update_file, ветка main).
 1. Для каждого элемента по порядку: подставь file_id вместо всех `"FILE"` и вызови `create_publication` РОВНО с аргументами из `args` (тексты не менять и не сокращать, эмодзи сохранить), плюс `_save_result_to_file: true`.
@@ -18,4 +18,4 @@
 
 Правила: только Postmypost; ничего не удалять; сверх задания ничего не публиковать; TikTok не трогать; слово «формальдегид» нигде не писать.
 
-Уже известно (26.12): file_id G54A = 56937948, G54B = 56937980 (fid54_partial.json); G54C — загрузка 951832, возьми status_upload.
+

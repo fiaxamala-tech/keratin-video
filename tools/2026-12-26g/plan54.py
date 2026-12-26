@@ -1,18 +1,18 @@
-# Катя 26.12 (ночь): G54 — в публикацию по той же схеме. IG пробные A/B/C 09:00/13:00/20:00 (+0/+10/+20), лидер через сутки.
+# Катя 27.12: G54 (полностью) + G55 6209 + G56 6220 — в публикацию по той же схеме. IG пробные A/B/C 09:00/13:00/20:00 (+0/+10/+20), лидер через сутки.
 # Остальные соцсети: продолжение повторов — A с 22.03 13:00, B с 22.06 13:00, C с 22.09 13:00, по 2 в день 09:00 и 13:00.
 import json, datetime as dt, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 d = json.load(open('pub20.json'))
 UP = {}                                            # загрузку в Postmypost делает исполнитель задания (url → init_upload → file_id)
-SHA = '02536afb88f07ebd58933a2b70d0d6b7347d9854'
+SHA = '9438ad5396b5183be7249e771b321bb6b68028e8'
 REPO = f'https://github.com/fiaxamala-tech/keratin-video/raw/{SHA}/v/'
 TAGS_VK = '#кератин #кератиновоевыпрямление #jkeratin #обучениекератин'
 TAGS_YT = '#кератин #кератиновоевыпрямление #jkeratin'
 T = lambda s: dt.datetime.fromisoformat(s + '+04:00')
-ORDER = ['G54']
-FDATE = {'G54': '2027-01-16'}
+ORDER = ['G54', 'G55', 'G56']
+FDATE = {'G54': '2027-01-16', 'G55': '2027-01-17', 'G56': '2027-01-17'}
 SL = {}
-slots = [('2027-01-16', '20:00')]
+slots = [('2027-01-16', '20:00'), ('2027-01-17', '09:00'), ('2027-01-17', '13:00')]
 for g, (day, hm) in zip(ORDER, slots):
     t = f'{day}T{hm}'
     SL[g] = (t, (T(t) + dt.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M'))
