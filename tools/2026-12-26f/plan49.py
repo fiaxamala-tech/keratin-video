@@ -4,7 +4,7 @@ import json, datetime as dt, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 d = json.load(open('pub19.json'))
 UP = {}                                            # загрузку в Postmypost делает исполнитель задания (url → init_upload → file_id)
-SHA = 'SHA49'
+SHA = '68a870eac1ef265f852b2df00d663b18f648dd54'
 REPO = f'https://github.com/fiaxamala-tech/keratin-video/raw/{SHA}/v/'
 TAGS_VK = '#кератин #кератиновоевыпрямление #jkeratin #обучениекератин'
 TAGS_YT = '#кератин #кератиновоевыпрямление #jkeratin'
