@@ -1,16 +1,13 @@
 # 27.12 Катя: «Все слова, которые я произношу, допустимы» — вернула вырезанные мысли в G15–G52; новые файлы → заменить file_id в уже стоящих публикациях
 # (пробные Instagram и повторы A/B/C), в sched27/fid29/fid39/fid49 и ссылки на скачивание.
 import json, sys, os
-T = '/home/claude/kv/tools/'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+T = ROOT + '/tools/'
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SHA = sys.argv[1]
 FID = json.load(open('fid27.json'))                      # 'G15A' → новый file_id
 REPO = f'https://github.com/fiaxamala-tech/keratin-video/raw/{SHA}/v/'
-FN = {g: f for f in os.listdir('/home/claude/kv/v') for g in [f.split('_')[1]] if f.endswith('.mp4')}
-FILES = {}
-for f in sorted(os.listdir('/home/claude/kv/v')):
-    p = f[:-4].split('_')
-    if len(p) == 4:
-        FILES[p[1] + p[3]] = f                               # последний по дате — актуальный
+FILES = {x['key']: x['url'].rsplit('/', 1)[1] for x in json.load(open('upload27.json'))}   # актуальные имена файлов
 GROUPS = ['G15', 'G18', 'G19', 'G20', 'G22', 'G24', 'G32', 'G36', 'G37', 'G46', 'G47', 'G48', 'G51', 'G52']
 SRC = [  # (файл задания, файл результата или None, когда id уже в args)
     ('2026-12-26/job_ig_retime.json', '2026-12-26/result_job_ig_retime.json'), ('2026-12-26/job_xp_A_march.json', '2026-12-26/result_job_xp_A_march.json'),
