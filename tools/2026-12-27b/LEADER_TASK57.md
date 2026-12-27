@@ -4,7 +4,7 @@
 
 Данные — репозиторий fiaxamala-tech/keratin-video, папка tools/2026-12-27b/ (`git clone --depth 1 https://github.com/fiaxamala-tech/keratin-video`):
 - `sched57.json` → `groups[G]`: `trial` (время пробных A/B/C, +0/+10/+20 мин), `check`, `com` (вопрос — первый комментарий), `vers.A/B/C`: `file` (пусто — бери file_id из `fid57.json` по ключу G57A и т. д.), `url` (ссылка для скачивания), `hook`, `ig` (подпись Instagram), `tiktok` (подпись TikTok), `vk`, `yt_t`, `yt`, `ru_t`, `ru`, `tg`, `mx`.
-- `result_job57_ig.json` → `results` → `G29A` / `G29B` / `G29C` → `id` — пробные публикации Instagram (аккаунт 65937, проект 177).
+- `result_job57.json (раздел g57_ig)` → `results` → `G29A` / `G29B` / `G29C` → `id` — пробные публикации Instagram (аккаунт 65937, проект 177).
 
 Шаги:
 1. Через Postmypost (get_publication / get_analytics_publications) возьми по A, B, C: просмотры, охват, лайки, сохранения, репосты, комментарии, статус.
