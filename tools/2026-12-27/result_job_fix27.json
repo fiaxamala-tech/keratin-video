@@ -1,0 +1,354 @@
+{
+ "job": "job_fix27",
+ "total": 84,
+ "ok": 84,
+ "errors": 0,
+ "results": {
+  "G15A_ig": {
+   "id": 34571081,
+   "status": "OK"
+  },
+  "G15B_ig": {
+   "id": 34571085,
+   "status": "OK"
+  },
+  "G15C_ig": {
+   "id": 34571092,
+   "status": "OK"
+  },
+  "G18A_ig": {
+   "id": 34639463,
+   "status": "OK"
+  },
+  "G18B_ig": {
+   "id": 34639464,
+   "status": "OK"
+  },
+  "G18C_ig": {
+   "id": 34639465,
+   "status": "OK"
+  },
+  "G19A_ig": {
+   "id": 34639466,
+   "status": "OK"
+  },
+  "G19B_ig": {
+   "id": 34639468,
+   "status": "OK"
+  },
+  "G19C_ig": {
+   "id": 34639469,
+   "status": "OK"
+  },
+  "G20A_ig": {
+   "id": 34639470,
+   "status": "OK"
+  },
+  "G20B_ig": {
+   "id": 34639471,
+   "status": "OK"
+  },
+  "G20C_ig": {
+   "id": 34639481,
+   "status": "OK"
+  },
+  "G22A_ig": {
+   "id": 34639482,
+   "status": "OK"
+  },
+  "G22B_ig": {
+   "id": 34639483,
+   "status": "OK"
+  },
+  "G22C_ig": {
+   "id": 34639484,
+   "status": "OK"
+  },
+  "G24A_ig": {
+   "id": 34639491,
+   "status": "OK"
+  },
+  "G24B_ig": {
+   "id": 34639513,
+   "status": "OK"
+  },
+  "G24C_ig": {
+   "id": 34639514,
+   "status": "OK"
+  },
+  "G15A_rec": {
+   "id": 34639619,
+   "status": "OK"
+  },
+  "G18A_rec": {
+   "id": 34639640,
+   "status": "OK"
+  },
+  "G19A_rec": {
+   "id": 34639641,
+   "status": "OK"
+  },
+  "G20A_rec": {
+   "id": 34639643,
+   "status": "OK"
+  },
+  "G22A_rec": {
+   "id": 34639693,
+   "status": "OK"
+  },
+  "G24A_rec": {
+   "id": 34639697,
+   "status": "OK"
+  },
+  "G15B_rec": {
+   "id": 34641008,
+   "status": "OK"
+  },
+  "G18B_rec": {
+   "id": 34641046,
+   "status": "OK"
+  },
+  "G19B_rec": {
+   "id": 34641067,
+   "status": "OK"
+  },
+  "G20B_rec": {
+   "id": 34641080,
+   "status": "OK"
+  },
+  "G22B_rec": {
+   "id": 34641098,
+   "status": "OK"
+  },
+  "G24B_rec": {
+   "id": 34641119,
+   "status": "OK"
+  },
+  "G15C_rec": {
+   "id": 34641408,
+   "status": "OK"
+  },
+  "G18C_rec": {
+   "id": 34641419,
+   "status": "OK"
+  },
+  "G19C_rec": {
+   "id": 34641462,
+   "status": "OK"
+  },
+  "G20C_rec": {
+   "id": 34641464,
+   "status": "OK"
+  },
+  "G22C_rec": {
+   "id": 34641516,
+   "status": "OK"
+  },
+  "G24C_rec": {
+   "id": 34641518,
+   "status": "OK"
+  },
+  "G32A_ig": {
+   "id": 34653521,
+   "status": "OK"
+  },
+  "G32B_ig": {
+   "id": 34653524,
+   "status": "OK"
+  },
+  "G32C_ig": {
+   "id": 34653526,
+   "status": "OK"
+  },
+  "G36A_ig": {
+   "id": 34653608,
+   "status": "OK"
+  },
+  "G36B_ig": {
+   "id": 34653609,
+   "status": "OK"
+  },
+  "G36C_ig": {
+   "id": 34653610,
+   "status": "OK"
+  },
+  "G37A_ig": {
+   "id": 34653663,
+   "status": "OK"
+  },
+  "G37B_ig": {
+   "id": 34653664,
+   "status": "OK"
+  },
+  "G37C_ig": {
+   "id": 34653665,
+   "status": "OK"
+  },
+  "G32A_rec": {
+   "id": 34654691,
+   "status": "OK"
+  },
+  "G36A_rec": {
+   "id": 34654785,
+   "status": "OK"
+  },
+  "G37A_rec": {
+   "id": 34654815,
+   "status": "OK"
+  },
+  "G32B_rec": {
+   "id": 34654888,
+   "status": "OK"
+  },
+  "G36B_rec": {
+   "id": 34654998,
+   "status": "OK"
+  },
+  "G37B_rec": {
+   "id": 34655001,
+   "status": "OK"
+  },
+  "G32C_rec": {
+   "id": 34655316,
+   "status": "OK"
+  },
+  "G36C_rec": {
+   "id": 34655461,
+   "status": "OK"
+  },
+  "G37C_rec": {
+   "id": 34655485,
+   "status": "OK"
+  },
+  "G46A_ig": {
+   "id": 34658506,
+   "status": "OK"
+  },
+  "G46B_ig": {
+   "id": 34658507,
+   "status": "OK"
+  },
+  "G46C_ig": {
+   "id": 34658508,
+   "status": "OK"
+  },
+  "G47A_ig": {
+   "id": 34658534,
+   "status": "OK"
+  },
+  "G47B_ig": {
+   "id": 34658535,
+   "status": "OK"
+  },
+  "G47C_ig": {
+   "id": 34658536,
+   "status": "OK"
+  },
+  "G48A_ig": {
+   "id": 34658555,
+   "status": "OK"
+  },
+  "G48B_ig": {
+   "id": 34658557,
+   "status": "OK"
+  },
+  "G48C_ig": {
+   "id": 34658559,
+   "status": "OK"
+  },
+  "G46A_rec": {
+   "id": 34661032,
+   "status": "OK"
+  },
+  "G47A_rec": {
+   "id": 34661034,
+   "status": "OK"
+  },
+  "G48A_rec": {
+   "id": 34661066,
+   "status": "OK"
+  },
+  "G46B_rec": {
+   "id": 34661223,
+   "status": "OK"
+  },
+  "G47B_rec": {
+   "id": 34661398,
+   "status": "OK"
+  },
+  "G48B_rec": {
+   "id": 34661399,
+   "status": "OK"
+  },
+  "G46C_rec": {
+   "id": 34661656,
+   "status": "OK"
+  },
+  "G47C_rec": {
+   "id": 34661658,
+   "status": "OK"
+  },
+  "G48C_rec": {
+   "id": 34661659,
+   "status": "OK"
+  },
+  "G51A_ig": {
+   "id": 34662083,
+   "status": "OK"
+  },
+  "G51B_ig": {
+   "id": 34662087,
+   "status": "OK"
+  },
+  "G51C_ig": {
+   "id": 34662089,
+   "status": "OK"
+  },
+  "G52A_ig": {
+   "id": 34662114,
+   "status": "OK"
+  },
+  "G52B_ig": {
+   "id": 34662115,
+   "status": "OK"
+  },
+  "G52C_ig": {
+   "id": 34662116,
+   "status": "OK"
+  },
+  "G51A_rec": {
+   "id": 34662730,
+   "status": "OK"
+  },
+  "G52A_rec": {
+   "id": 34662778,
+   "status": "OK"
+  },
+  "G51B_rec": {
+   "id": 34662799,
+   "status": "OK"
+  },
+  "G52B_rec": {
+   "id": 34662802,
+   "status": "OK"
+  },
+  "G51C_rec": {
+   "id": 34662916,
+   "status": "OK"
+  },
+  "G52C_rec": {
+   "id": 34662917,
+   "status": "OK"
+  }
+ },
+ "check": {
+  "sampled": [
+   "G18B_rec",
+   "G24C_rec",
+   "G32A_ig",
+   "G48B_ig",
+   "G52C_rec"
+  ],
+  "status": "OK: новый file_id, текст и время без изменений"
+ }
+}
